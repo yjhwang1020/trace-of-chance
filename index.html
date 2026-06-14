@@ -2,11 +2,801 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Trace of Chance 전시 웹사이트">
   <title>Trace of Chance</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #171717;
+      --paper: #f7f3ed;
+      --soft: rgba(247, 243, 237, 0.78);
+      --line: rgba(23, 23, 23, 0.18);
+      --teal: #245d5c;
+      --red: #9d3e33;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      min-height: 100vh;
+      scroll-behavior: smooth;
+    }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", Arial, sans-serif;
+    }
+
+    body.modal-open {
+      overflow: hidden;
+    }
+
+    button {
+      font: inherit;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .hero {
+      position: relative;
+      display: grid;
+      place-items: center;
+      min-height: 100vh;
+      overflow: hidden;
+      isolation: isolate;
+      background-image:
+        linear-gradient(180deg, rgba(247, 243, 237, 0.9) 0%, rgba(247, 243, 237, 0.38) 38%, rgba(18, 18, 18, 0.28) 100%),
+        url("assets/background-soft-mobile-v2.png");
+      background-size: cover, cover;
+      background-position: center, center;
+      background-repeat: no-repeat, no-repeat;
+    }
+
+    .hero::after {
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      content: "";
+      background:
+        linear-gradient(90deg, rgba(23, 23, 23, 0.1) 1px, transparent 1px),
+        linear-gradient(180deg, rgba(23, 23, 23, 0.08) 1px, transparent 1px);
+      background-size: 28px 28px;
+      opacity: 0.22;
+      mix-blend-mode: multiply;
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      width: min(100%, 760px);
+      margin: 0 auto;
+      padding: 0 20px;
+      text-align: center;
+    }
+
+    h1 {
+      margin: 0;
+      color: #24867A;
+      caret-color: transparent;
+      cursor: pointer;
+      font-family: Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", Arial, sans-serif;
+      font-size: clamp(0.82rem, 3.1vw, 1.08rem);
+      font-weight: 700;
+      letter-spacing: 0;
+      line-height: 1.2;
+      text-transform: lowercase;
+      user-select: none;
+    }
+
+    .title-button {
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: inherit;
+      cursor: pointer;
+    }
+
+    .orbit-stage {
+      position: absolute;
+      z-index: 1;
+      top: 50%;
+      left: 50%;
+      width: clamp(340px, 88vw, 720px);
+      aspect-ratio: 1.85;
+      pointer-events: none;
+      transform: translate(-50%, -50%) rotate(-11deg);
+    }
+
+    .orbit {
+      position: absolute;
+      inset: 0;
+      border: 2px solid rgba(255, 255, 255, 0.72);
+      border-radius: 50%;
+    }
+
+    .orbit-node {
+      position: absolute;
+      top: 0;
+      left: 0;
+      display: grid;
+      width: clamp(42px, 11vw, 56px);
+      height: clamp(42px, 11vw, 56px);
+      place-items: center;
+      border: 1.7px solid #24867A;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.25);
+      color: #24867A;
+      font-size: 0.82rem;
+      font-weight: 700;
+      offset-path: ellipse(50% 50% at 50% 50%);
+      offset-distance: var(--start);
+      offset-anchor: center;
+      offset-rotate: 0deg;
+      animation: node-orbit 78s linear infinite;
+    }
+
+    .orbit-node.is-active {
+      cursor: pointer;
+      pointer-events: auto;
+    }
+
+    button.orbit-node {
+      padding: 0;
+      appearance: none;
+    }
+
+    .orbit-node span {
+      display: block;
+    }
+
+    .orbit-node:nth-child(1) {
+      --start: 0%;
+    }
+
+    .orbit-node:nth-child(2) {
+      --start: 16.666%;
+    }
+
+    .orbit-node:nth-child(3) {
+      --start: 33.333%;
+    }
+
+    .orbit-node:nth-child(4) {
+      --start: 50%;
+    }
+
+    .orbit-node:nth-child(5) {
+      --start: 66.666%;
+    }
+
+    .orbit-node:nth-child(6) {
+      --start: 83.333%;
+    }
+
+    @keyframes node-orbit {
+      from {
+        offset-distance: var(--start);
+      }
+
+      to {
+        offset-distance: calc(var(--start) + 100%);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .orbit-node {
+        animation: none;
+      }
+    }
+
+    .modal {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      display: grid;
+      place-items: center;
+      padding: 36px 24px;
+      background: rgba(247, 243, 237, 0.82);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 240ms ease;
+    }
+
+    .modal.is-open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .intro-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 9;
+      display: grid;
+      place-items: center;
+      padding: 36px 24px;
+      background: rgba(247, 243, 237, 0.88);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 420ms ease;
+    }
+
+    .intro-modal.is-open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .intro-panel {
+      display: grid;
+      justify-items: center;
+      width: min(86vw, 620px);
+      color: #24867A;
+      text-align: center;
+      word-break: keep-all;
+    }
+
+    .intro-title {
+      padding: 10px 20px;
+      border: 1px solid #24867A;
+      border-radius: 999px;
+      background: #ffffff;
+      color: #24867A;
+      cursor: pointer;
+      font-size: 0.92rem;
+      font-weight: 900;
+      font-variation-settings: "wght" 900;
+      line-height: 1.35;
+      text-align: center;
+      text-shadow: 0.018em 0 0 #24867A, -0.018em 0 0 #24867A;
+      -webkit-text-stroke: 0.18px #24867A;
+      opacity: 0;
+      transform: scaleX(0.82);
+      transform-origin: center;
+      transition: opacity 760ms ease, transform 900ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .intro-modal.is-open .intro-title {
+      opacity: 1;
+      transform: scaleX(1);
+    }
+
+    .intro-panel.has-details .intro-title {
+      transform: translateY(-12px) scaleX(1);
+    }
+
+    .intro-description {
+      width: min(82vw, 560px);
+      margin: 20px 0 0;
+      color: #24867A;
+      font-size: 0.76rem;
+      line-height: 1.85;
+      text-align: center;
+      opacity: 0;
+      overflow-wrap: normal;
+      transform: translateY(20px);
+      transition: opacity 1400ms ease, transform 1400ms cubic-bezier(0.22, 1, 0.36, 1);
+      word-break: keep-all;
+    }
+
+    .intro-description[hidden] {
+      display: none;
+    }
+
+    .intro-description.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .modal-panel {
+      position: relative;
+      display: grid;
+      justify-items: center;
+      width: min(100%, 620px);
+      max-height: calc(100vh - 72px);
+      overflow-y: auto;
+      padding: 52px 16px 40px;
+      color: #24867A;
+      text-align: center;
+      word-break: keep-all;
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 36px;
+      height: 36px;
+      border: 1.5px solid #24867A;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.25);
+      color: #24867A;
+      cursor: pointer;
+      font-size: 1rem;
+      font-weight: 700;
+      line-height: 1;
+    }
+
+    .artwork-display {
+      display: grid;
+      justify-items: center;
+      width: min(82vw, 430px);
+      margin-top: 0;
+      margin-bottom: 0;
+      opacity: 1;
+      transform: translateY(0);
+      transition:
+        transform 1800ms cubic-bezier(0.22, 1, 0.36, 1),
+        margin 1800ms cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 1800ms ease;
+    }
+
+    .modal-panel.has-details .artwork-display {
+      margin-bottom: 4px;
+      opacity: 0.97;
+      transform: translateY(-18px);
+    }
+
+    .artwork-title {
+      display: block;
+      margin: 0 0 16px;
+      color: #24867A;
+      font-family: Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", Arial, sans-serif;
+      font-size: 0.92rem;
+      font-weight: 900;
+      font-variation-settings: "wght" 900;
+      letter-spacing: 0;
+      text-shadow: 0.018em 0 0 #24867A, -0.018em 0 0 #24867A;
+      -webkit-text-stroke: 0.18px #24867A;
+    }
+
+    .artwork-title-trigger {
+      padding: 0;
+      border: 0;
+      background: transparent;
+      cursor: default;
+    }
+
+    .artwork-title-trigger:disabled {
+      color: #24867A;
+      opacity: 1;
+    }
+
+    .modal-panel.is-text-artwork .artwork-title-trigger {
+      padding: 10px 20px;
+      border: 1px solid #24867A;
+      border-radius: 999px;
+      background: #ffffff;
+      color: #24867A;
+      cursor: pointer;
+    }
+
+    .modal-panel.is-text-artwork .artwork-title {
+      margin-bottom: 0;
+    }
+
+    .modal-panel.is-text-artwork .artwork-trigger {
+      display: none;
+    }
+
+    .artwork-trigger {
+      display: block;
+      width: 100%;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    .artwork-trigger img {
+      display: block;
+      width: 100%;
+      height: auto;
+      max-height: 58vh;
+      object-fit: contain;
+    }
+
+    .artwork-details {
+      display: grid;
+      gap: 18px;
+      width: min(82vw, 560px);
+      margin-top: 28px;
+      color: #24867A;
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 1400ms ease, transform 1400ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .artwork-details[hidden] {
+      display: none;
+    }
+
+    .artwork-details.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .artwork-summary {
+      margin: 0;
+      padding: 12px 14px;
+      border: 1px solid #24867A;
+      border-radius: 999px;
+      background: transparent;
+      color: #24867A;
+      font-size: 0.76rem;
+      font-weight: 700;
+      line-height: 1.65;
+      text-align: center;
+      overflow-wrap: normal;
+      word-break: keep-all;
+    }
+
+    .artwork-description {
+      margin: 0;
+      color: #24867A;
+      font-size: 0.76rem;
+      line-height: 1.85;
+      text-align: center;
+      overflow-wrap: normal;
+      word-break: keep-all;
+    }
+
+    .artwork-keywords {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 18px;
+    }
+
+    .keyword-pill {
+      display: inline-flex;
+      min-height: 28px;
+      align-items: center;
+      justify-content: center;
+      padding: 5px 12px;
+      border: 1px solid #24867A;
+      border-radius: 999px;
+      background: transparent;
+      color: #24867A;
+      font-size: 0.68rem;
+      font-weight: 700;
+      line-height: 1.35;
+      text-align: center;
+      text-decoration: none;
+      word-break: keep-all;
+    }
+
+    .keyword-pill.is-link {
+      background: #ffffff;
+    }
+
+    @media (min-width: 720px) {
+      .hero {
+        min-height: 100vh;
+        background-position: center, center;
+      }
+
+      .hero-content {
+        width: min(100% - 72px, 1040px);
+      }
+    }
+  </style>
 </head>
 <body>
-  <h1>Trace of Chance</h1>
-  <p>우연의 흔적</p>
-  <p>전시 웹사이트 준비 중입니다.</p>
+  <main>
+    <section class="hero" aria-label="Trace of Chance 전시 첫 화면">
+      <div class="orbit-stage">
+        <div class="orbit">
+          <button class="orbit-node is-active" type="button" aria-label="바다연작 1 상세 보기" data-open-modal data-artwork="sea1"><span>1</span></button>
+          <button class="orbit-node is-active" type="button" aria-label="바다연작 2 상세 보기" data-open-modal data-artwork="sea2"><span>2</span></button>
+          <button class="orbit-node is-active" type="button" aria-label="바다연작 3 상세 보기" data-open-modal data-artwork="sea3"><span>3</span></button>
+          <button class="orbit-node is-active" type="button" aria-label="AFTER WARM CHAIR 상세 보기" data-open-modal data-artwork="afterWarmChair"><span>4</span></button>
+          <button class="orbit-node is-active" type="button" aria-label="sound 상세 보기" data-open-modal data-artwork="sound"><span>5</span></button>
+          <button class="orbit-node is-active" type="button" aria-label="trace-of-chance 상세 보기" data-open-modal data-artwork="traceOfChance"><span>6</span></button>
+        </div>
+      </div>
+      <div class="hero-content">
+        <button class="title-button" type="button" data-open-intro>
+          <h1>trace of chance</h1>
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <div class="intro-modal" id="intro-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="intro-title">
+    <div class="intro-panel">
+      <button class="intro-title" id="intro-title" type="button" aria-expanded="false" aria-controls="intro-description" data-toggle-intro>
+        문득 〈우연의 흔적〉
+      </button>
+      <p class="intro-description" id="intro-description" hidden>문득 &lt;우연의 흔적&gt; 은 우리가 일상 속에서 무심코 지나치는 우연적인 순간들을 흔적으로 기록하고 아카이빙한 전시이다.<br>순간적으로 생기고 사라지는 흔적들을 시각적으로 남기며, 관람자가 자신도 모르게 지나쳤던 작은 우연들을 문득 깨닫는 경험을 선사한다.</p>
+    </div>
+  </div>
+
+  <div class="modal" id="artwork-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="artwork-modal-title">
+    <div class="modal-panel">
+      <button class="modal-close" type="button" aria-label="모달 닫기" data-close-modal>×</button>
+      <div class="artwork-display">
+        <button class="artwork-title-trigger" type="button" aria-expanded="false" aria-controls="artwork-details" data-toggle-title-details>
+          <span class="artwork-title" id="artwork-modal-title">바다연작 1</span>
+        </button>
+        <button class="artwork-trigger" type="button" aria-expanded="false" aria-controls="artwork-details" data-toggle-details>
+          <img src="assets/바다연작1.jpg" alt="바다연작 1 작품 이미지">
+        </button>
+      </div>
+      <div class="artwork-details" id="artwork-details" hidden>
+        <p class="artwork-summary">익숙한 바다의 이미지에서의 우연의 흔적을 그려낸 회화작품</p>
+        <p class="artwork-description">바다연작 1은 바다 표면에 빛이 반사되는 순간들을 관찰하고 아카이빙한 회화 작품이다.<br>가로로 긴 캔버스 위에 10개의 작은 캔버스를 배치하여, 물결에 따라 계속 달라지는 빛의 형태를 여러 장면으로 나누어 기록했다.<br>반짝임은 순간적으로 나타났다가 사라지지만, 작품 안에서는 그 변화의 흔적들이 하나의 시각적 아카이브로 남는다.</p>
+        <div class="artwork-keywords" aria-label="작품 키워드"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const artworks = {
+      sea1: {
+        title: "바다연작 1",
+        image: "assets/바다연작1.jpg",
+        alt: "바다연작 1 작품 이미지",
+        summary: "익숙한 바다의 이미지에서의 우연의 흔적을 그려낸 회화작품",
+        description: [
+          "바다연작 1은 바다 표면에 빛이 반사되는 순간들을 관찰하고 아카이빙한 회화 작품이다.",
+          "가로로 긴 캔버스 위에 10개의 작은 캔버스를 배치하여, 물결에 따라 계속 달라지는 빛의 형태를 여러 장면으로 나누어 기록했다.",
+          "반짝임은 순간적으로 나타났다가 사라지지만, 작품 안에서는 그 변화의 흔적들이 하나의 시각적 아카이브로 남는다."
+        ],
+        keywords: [
+          { label: "유화" },
+          { label: "아카이빙" }
+        ]
+      },
+      sea2: {
+        title: "바다연작 2",
+        image: "assets/바다연작2.png",
+        alt: "바다연작 2 작품 이미지",
+        summary: "바다의 이미지를 모티브로 한 회화 작품",
+        description: [
+          "바다연작 2는 바다의 이미지를 바탕으로, 물감이 흐르고 번지며 남기는 흔적을 아카이빙한 회화 작품이다.",
+          "바다를 사실적으로 묘사하기보다, 물감이 화면 위에서 자연스럽게 움직이며 만들어내는 우연한 형태와 질감에 집중했다.",
+          "물의 흐름처럼 예측하기 어려운 물감의 움직임은 화면 위에 흔적으로 남고, 그 흔적들은 바다가 가진 유동적인 감각을 시각적으로 기록한다."
+        ],
+        keywords: [
+          { label: "아크릴화" },
+          {
+            label: "Gerhard Richter-Abstract Painting",
+            href: "https://www.metmuseum.org/ko/primer/gerhard-richter#how-i-paint"
+          }
+        ]
+      },
+      sea3: {
+        title: "바다연작 3",
+        image: "assets/바다연작3.jpg",
+        alt: "바다연작 3 작품 이미지",
+        summary: "바다의 다양한 이미지를 아카이빙한 회화 작품",
+        description: [
+          "바다연작 3은 바다에서 발견할 수 있는 다양한 장면들을 관찰하고 아카이빙한 회화 작품이다.",
+          "물의 표면, 파도의 형태, 바닷물에 비친 그림자처럼 계속 변하고 사라지는 순간들을 여러 이미지로 기록했다.",
+          "하나의 바다 풍경을 그리는 것이 아니라, 바다가 만들어내는 다양한 흔적들을 모아 하나의 시각적 아카이브로 구성하고자 했다."
+        ],
+        keywords: [
+          { label: "아크릴화" },
+          { label: "아카이빙" }
+        ]
+      },
+      afterWarmChair: {
+        title: "AFTER WARM CHAIR",
+        image: "assets/after warm chair.jpg",
+        alt: "AFTER WARM CHAIR 작품 이미지",
+        summary: "체온과 접촉 시간에 따라 색이 변하는 의자",
+        description: [
+          "After Warm Chair는 사용자의 체온에 반응해 색이 변하는 의자를 구상한 디자인보드 작품이다.",
+          "사람이 앉거나 기대고 난 뒤 남는 온기의 흔적을 시각적으로 보여주는 의자를 제안했다.",
+          "사용자가 머문 자리에는 색 변화가 잠시 나타나고, 시간이 지나며 서서히 사라지도록 설정하여 몸이 닿았던 순간을 기록하는 가구 디자인으로 표현했다."
+        ],
+        keywords: [
+          { label: "인터랙티브 디자인" },
+          { label: "가구디자인" },
+          { label: "디자인보드" },
+          {
+            label: "Marijn van der Poll-Do Hit Chair",
+            href: "https://www.droog.com/projects/do-hit-chair-by-marijn-van-der-poll/?utm_source=chatgpt.com"
+          }
+        ]
+      },
+      sound: {
+        title: "sound",
+        image: "assets/sound.png",
+        alt: "sound 작품 이미지",
+        summary: "일상적인 소리의 파형을 겹쳐 만든 그래픽 디자인 작업",
+        description: [
+          "sound는 일상에서 들리는 소리를 시각적으로 기록한 그래픽 작품이다.",
+          "소리는 눈에 보이지 않고 순간적으로 사라지지만, 녹음된 파형을 바탕으로 선과 형태로 변환하면 하나의 시각적 흔적으로 남길 수 있다.",
+          "이 작품은 여러 소리의 파장을 겹쳐 표현함으로써, 보이지 않는 소리가 어떻게 이미지로 아카이빙될 수 있는지를 보여준다."
+        ],
+        keywords: [
+          { label: "그래픽디자인" },
+          {
+            label: "Yuri Suzuki-The World Ambient Sound Map",
+            href: "https://www.designboom.com/technology/yuri-suzuki-installation-world-map-speakers-play-ambient-sounds-google-paris-office-02-08-2025/"
+          }
+        ]
+      },
+      traceOfChance: {
+        title: "trace-of-chance",
+        image: null,
+        alt: "",
+        summary: "전시의 주제와 작업 과정을 기록한 웹사이트",
+        description: [
+          "Trace of Chance는 개인전 《우연의 흔적》을 디지털 공간에서 다시 볼 수 있도록 제작한 전시 아카이빙 웹사이트이다.",
+          "바이브코딩을 활용해 작품 이미지, 작품 설명, 전시 주제를 웹페이지 형식으로 구성했으며, 오프라인 전시가 끝난 뒤에도 작품을 다시 감상할 수 있도록 했다.",
+          "이 웹사이트는 단순한 기록용 페이지가 아니라, 개인전의 분위기와 흐름을 온라인에서도 경험할 수 있게 만든 또 하나의 디지털 전시공간이다."
+        ],
+        keywords: [
+          { label: "웹디자인" },
+          { label: "바이브코딩" }
+        ]
+      }
+    };
+
+    const modal = document.querySelector("#artwork-modal");
+    const introModal = document.querySelector("#intro-modal");
+    const introPanel = document.querySelector(".intro-panel");
+    const openIntroButton = document.querySelector("[data-open-intro]");
+    const toggleIntroButton = document.querySelector("[data-toggle-intro]");
+    const introDescription = document.querySelector("#intro-description");
+    const openModalButtons = document.querySelectorAll("[data-open-modal]");
+    const closeModalButton = document.querySelector("[data-close-modal]");
+    const modalPanel = document.querySelector(".modal-panel");
+    const detailsButton = document.querySelector("[data-toggle-details]");
+    const titleDetailsButton = document.querySelector("[data-toggle-title-details]");
+    const artworkDetails = document.querySelector("#artwork-details");
+    const artworkTitle = document.querySelector("#artwork-modal-title");
+    const artworkImage = document.querySelector(".artwork-trigger img");
+    const artworkSummary = document.querySelector(".artwork-summary");
+    const artworkDescription = document.querySelector(".artwork-description");
+    const artworkKeywords = document.querySelector(".artwork-keywords");
+    let lastOpenButton = null;
+
+    function openIntro() {
+      introModal.classList.add("is-open");
+      introModal.setAttribute("aria-hidden", "false");
+      introPanel.classList.remove("has-details");
+      introDescription.hidden = true;
+      introDescription.classList.remove("is-visible");
+      toggleIntroButton.setAttribute("aria-expanded", "false");
+      toggleIntroButton.focus();
+    }
+
+    function closeIntro() {
+      introModal.classList.remove("is-open");
+      introModal.setAttribute("aria-hidden", "true");
+      openIntroButton.focus();
+    }
+
+    function showIntroDetails() {
+      introDescription.hidden = false;
+      requestAnimationFrame(() => {
+        introPanel.classList.add("has-details");
+        introDescription.classList.add("is-visible");
+      });
+      toggleIntroButton.setAttribute("aria-expanded", "true");
+    }
+
+    function setArtwork(artwork) {
+      artworkTitle.textContent = artwork.title;
+      modalPanel.classList.toggle("is-text-artwork", !artwork.image);
+      titleDetailsButton.disabled = Boolean(artwork.image);
+
+      if (artwork.image) {
+        artworkImage.src = artwork.image;
+        artworkImage.alt = artwork.alt;
+      } else {
+        artworkImage.removeAttribute("src");
+        artworkImage.alt = "";
+      }
+
+      artworkSummary.textContent = artwork.summary;
+      artworkDescription.replaceChildren();
+      artworkKeywords.replaceChildren();
+
+      artwork.description.forEach((sentence, index) => {
+        if (index > 0) {
+          artworkDescription.append(document.createElement("br"));
+        }
+
+        artworkDescription.append(sentence);
+      });
+
+      artwork.keywords.forEach((keyword) => {
+        const pill = document.createElement(keyword.href ? "a" : "span");
+        pill.className = keyword.href ? "keyword-pill is-link" : "keyword-pill";
+        pill.textContent = keyword.label;
+
+        if (keyword.href) {
+          pill.href = keyword.href;
+          pill.target = "_blank";
+          pill.rel = "noopener noreferrer";
+        }
+
+        artworkKeywords.append(pill);
+      });
+    }
+
+    function openModal(button) {
+      const artwork = artworks[button.dataset.artwork];
+
+      if (!artwork) {
+        return;
+      }
+
+      lastOpenButton = button;
+      setArtwork(artwork);
+      modal.classList.add("is-open");
+      modal.setAttribute("aria-hidden", "false");
+      document.body.classList.add("modal-open");
+      modalPanel.classList.remove("has-details");
+      artworkDetails.hidden = true;
+      artworkDetails.classList.remove("is-visible");
+      detailsButton.setAttribute("aria-expanded", "false");
+      titleDetailsButton.setAttribute("aria-expanded", "false");
+      closeModalButton.focus();
+    }
+
+    function closeModal() {
+      modal.classList.remove("is-open");
+      modal.setAttribute("aria-hidden", "true");
+      document.body.classList.remove("modal-open");
+      if (lastOpenButton) {
+        lastOpenButton.focus();
+      }
+    }
+
+    function showDetails() {
+      artworkDetails.hidden = false;
+      requestAnimationFrame(() => {
+        modalPanel.classList.add("has-details");
+        artworkDetails.classList.add("is-visible");
+      });
+      detailsButton.setAttribute("aria-expanded", "true");
+      titleDetailsButton.setAttribute("aria-expanded", "true");
+    }
+
+    openModalButtons.forEach((button) => {
+      button.addEventListener("click", () => openModal(button));
+    });
+    openIntroButton.addEventListener("click", openIntro);
+    toggleIntroButton.addEventListener("click", showIntroDetails);
+    closeModalButton.addEventListener("click", closeModal);
+    detailsButton.addEventListener("click", showDetails);
+    titleDetailsButton.addEventListener("click", showDetails);
+
+    modal.addEventListener("click", (event) => {
+      if (event.target === modal) {
+        closeModal();
+      }
+    });
+
+    introModal.addEventListener("click", (event) => {
+      if (event.target === introModal) {
+        closeIntro();
+      }
+    });
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && modal.classList.contains("is-open")) {
+        closeModal();
+      }
+
+      if (event.key === "Escape" && introModal.classList.contains("is-open")) {
+        closeIntro();
+      }
+    });
+  </script>
 </body>
 </html>
